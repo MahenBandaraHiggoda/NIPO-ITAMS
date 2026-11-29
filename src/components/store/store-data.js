@@ -20,3 +20,9 @@ export const stockStatusLabels = {
   low: "Low stock",
   out: "Out of stock",
 };
+
+export const initialTransactions = [
+  { id: 1, type: "receive", itemId: 1, quantity: 100, party: "Ceylon Stationers", date: "2026-11-20", note: "PO-2026-114" },
+  { id: 2, type: "issue", itemId: 2, quantity: 4, party: "Legal Division", date: "2026-11-24", note: "Monthly printing" },
+  { id: 3, type: "issue", itemId: 3, quantity: 5, party: "Administration", date: "2026-11-25", note: "New staff desks" },
+];
