@@ -6,6 +6,10 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded'
 import { getUsers } from './mockUsers.js'
 
+// The MUI select is not a native form control, so its label must not use "for".
+// It stays linked to the dropdown through aria-labelledby.
+const selectLabelProps = { component: 'span', htmlFor: undefined }
+
 export default function UserDirectory() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -46,6 +50,8 @@ export default function UserDirectory() {
         <div className="search-form">
           <SearchRoundedIcon />
           <input
+            id="user-search"
+            name="userSearch"
             type="search"
             placeholder="Search by name, email, role or department"
             aria-label="Search users"
@@ -56,16 +62,20 @@ export default function UserDirectory() {
         <TextField
           select
           size="small"
+          id="user-status-filter"
+          name="userStatus"
           label="Status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="status-filter"
+          InputLabelProps={selectLabelProps}
+          slotProps={{ inputLabel: selectLabelProps }}
         >
           <MenuItem value="all">All statuses</MenuItem>
           <MenuItem value="active">Active</MenuItem>
           <MenuItem value="inactive">Inactive</MenuItem>
         </TextField>
-        <span className="result-count">
+        <span className="result-count" role="status">
           {filtered.length} {filtered.length === 1 ? 'user' : 'users'}
         </span>
       </div>
@@ -112,7 +122,11 @@ export default function UserDirectory() {
                       <span className={`status-pill ${u.status}`}>{u.status}</span>
                     </td>
                     <td className="row-actions">
-                      <button type="button" onClick={() => navigate(`/users/${u.id}/edit`)}>
+                      <button
+                        type="button"
+                        aria-label={`Edit ${u.name}`}
+                        onClick={() => navigate(`/users/${u.id}/edit`)}
+                      >
                         Edit
                       </button>
                     </td>
