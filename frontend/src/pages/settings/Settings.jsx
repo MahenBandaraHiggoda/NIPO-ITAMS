@@ -11,6 +11,16 @@ let savedSettings = {
   sessionTimeout: 30,
 }
 
+// The MUI select is not a native form control, so its label must not use "for".
+// It stays linked to the dropdown through aria-labelledby.
+const selectLabelProps = { component: 'span', htmlFor: undefined }
+const selectProps = {
+  select: true,
+  fullWidth: true,
+  InputLabelProps: selectLabelProps,
+  slotProps: { inputLabel: selectLabelProps },
+}
+
 const cardSx = { p: { xs: 2, sm: 3 }, mb: 3, maxWidth: 820 }
 const buttonRowSx = { display: 'flex', justifyContent: 'flex-end' }
 
@@ -34,7 +44,7 @@ function SaveButton({ saving, disabled, label }) {
       type="submit"
       variant="contained"
       disabled={disabled || saving}
-      startIcon={saving ? <CircularProgress size={18} color="inherit" /> : null}
+      startIcon={saving ? <CircularProgress size={18} color="inherit" aria-label="Saving" /> : null}
       sx={{ bgcolor: '#142b4a' }}
     >
       {saving ? 'Saving...' : label}
@@ -96,9 +106,10 @@ function AccessSettings() {
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-grid">
             <TextField
-              select
+              {...selectProps}
+              id="access-user"
+              name="accessUser"
               label="User"
-              fullWidth
               value={userId}
               disabled={saving}
               onChange={(e) => selectUser(e.target.value)}
@@ -106,9 +117,10 @@ function AccessSettings() {
               {users.map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
             </TextField>
             <TextField
-              select
+              {...selectProps}
+              id="access-role"
+              name="accessRole"
               label="Role"
-              fullWidth
               value={role}
               disabled={!selected || saving}
               onChange={(e) => { setRole(e.target.value); setMessage(null) }}
@@ -125,6 +137,8 @@ function AccessSettings() {
                   label={active ? 'Account active' : 'Account inactive'}
                   control={
                     <Switch
+                      id="access-active"
+                      name="accessActive"
                       checked={active}
                       disabled={saving}
                       onChange={(e) => { setActive(e.target.checked); setMessage(null) }}
@@ -176,7 +190,15 @@ function SystemSettings() {
     <FormControlLabel
       className="form-wide"
       label={label}
-      control={<Switch checked={values[key]} disabled={saving} onChange={(e) => change(key, e.target.checked)} />}
+      control={
+        <Switch
+          id={`setting-${key}`}
+          name={key}
+          checked={values[key]}
+          disabled={saving}
+          onChange={(e) => change(key, e.target.checked)}
+        />
+      }
     />
   )
 
@@ -194,9 +216,10 @@ function SystemSettings() {
           {toggle('emailNotifications', 'Email notifications')}
           {toggle('lockAfterFailedAttempts', 'Lock account after repeated failed sign-ins')}
           <TextField
-            select
+            {...selectProps}
+            id="setting-session-timeout"
+            name="sessionTimeout"
             label="Session timeout"
-            fullWidth
             value={values.sessionTimeout}
             disabled={saving}
             onChange={(e) => change('sessionTimeout', e.target.value)}
