@@ -1,5 +1,6 @@
 import "./app.css";
 import "./dashboard.css";
+import "./maintenance.css";
 import AppShell from "@/components/app-shell";
 
 export const metadata = {
