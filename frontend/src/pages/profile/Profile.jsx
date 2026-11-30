@@ -7,8 +7,8 @@ let currentUser = {
   name: 'System Administrator',
   phone: '0771234567',
   email: 'admin@nipo.gov.lk',
-  role: 'Administrator',
-  department: 'IT',
+  role: 'Admin',
+  department: 'IT Division',
 }
 
 const readOnlyProps = {
@@ -103,7 +103,7 @@ export default function Profile() {
                 type="submit"
                 variant="contained"
                 disabled={!isDirty || saving}
-                startIcon={saving ? <CircularProgress size={18} color="inherit" /> : null}
+                startIcon={saving ? <CircularProgress size={18} color="inherit" aria-label="Saving" /> : null}
                 sx={{ bgcolor: '#142b4a' }}
               >
                 {saving ? 'Saving...' : 'Save changes'}
