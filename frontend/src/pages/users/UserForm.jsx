@@ -8,6 +8,15 @@ import { DEPARTMENTS, ROLES, addUser, getUser, getUsers, updateUser } from './mo
 // TEMPORARY: pretend the request takes time until the backend users API is ready.
 const delay = () => new Promise((resolve) => setTimeout(resolve, 800))
 
+// The MUI select is not a native form control, so its label must not use "for".
+// It stays linked to the dropdown through aria-labelledby.
+const selectLabelProps = { component: 'span', htmlFor: undefined }
+const selectProps = {
+  select: true,
+  InputLabelProps: selectLabelProps,
+  slotProps: { inputLabel: selectLabelProps },
+}
+
 export default function UserForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
@@ -78,7 +87,9 @@ export default function UserForm() {
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="form-grid">
             <TextField
+              id="user-name"
               label="Full name"
+              autoComplete="off"
               className="form-wide"
               error={Boolean(errors.name)}
               helperText={errors.name?.message}
@@ -89,8 +100,10 @@ export default function UserForm() {
             />
 
             <TextField
+              id="user-email"
               label="Email"
               type="email"
+              autoComplete="off"
               className="form-wide"
               error={Boolean(errors.email)}
               helperText={errors.email?.message}
@@ -108,11 +121,13 @@ export default function UserForm() {
               name="role"
               control={control}
               rules={{ required: 'Select a role' }}
-              render={({ field }) => (
+              render={({ field: { ref, ...field } }) => (
                 <TextField
-                  select
-                  label="Role"
+                  {...selectProps}
                   {...field}
+                  id="user-role"
+                  inputRef={ref}
+                  label="Role"
                   error={Boolean(errors.role)}
                   helperText={errors.role?.message}
                 >
@@ -127,11 +142,13 @@ export default function UserForm() {
               name="department"
               control={control}
               rules={{ required: 'Select a department' }}
-              render={({ field }) => (
+              render={({ field: { ref, ...field } }) => (
                 <TextField
-                  select
-                  label="Department"
+                  {...selectProps}
                   {...field}
+                  id="user-department"
+                  inputRef={ref}
+                  label="Department"
                   error={Boolean(errors.department)}
                   helperText={errors.department?.message}
                 >
@@ -145,8 +162,14 @@ export default function UserForm() {
             <Controller
               name="status"
               control={control}
-              render={({ field }) => (
-                <TextField select label="Status" {...field}>
+              render={({ field: { ref, ...field } }) => (
+                <TextField
+                  {...selectProps}
+                  {...field}
+                  id="user-account-status"
+                  inputRef={ref}
+                  label="Status"
+                >
                   <MenuItem value="active">Active</MenuItem>
                   <MenuItem value="inactive">Inactive</MenuItem>
                 </TextField>
@@ -156,7 +179,9 @@ export default function UserForm() {
 
           <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
             <Button type="submit" variant="contained" disabled={isSubmitting} sx={{ boxShadow: 'none' }}>
-              {isSubmitting ? <CircularProgress size={20} color="inherit" /> : isEdit ? 'Save changes' : 'Create user'}
+              {isSubmitting ? (
+                <CircularProgress size={20} color="inherit" aria-label="Saving" />
+              ) : isEdit ? 'Save changes' : 'Create user'}
             </Button>
             <Button onClick={() => navigate('/users')} disabled={isSubmitting}>
               Cancel
